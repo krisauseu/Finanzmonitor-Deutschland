@@ -1,0 +1,15 @@
+# Arbeitsauftrag für Astra 6.3
+
+Entwickle im Repository `krisauseu/Finanzmonitor-Deutschland` eine vollständige, produktionsreife Webanwendung „Finanzmonitor Deutschland – Wohin fließt unser Geld?“. Lies zunächst die vorbereiteten Dokumente im Repository.
+
+Ziel ist eine visuell eigenständige, hochwertige Plattform für öffentlichen Datenjournalismus – keine Sammlung gewöhnlicher Diagramme. Das zentrale Element ist ein animierter, proportionaler Geldkreislauf mit laufenden Zählern und verständlichen Größenvergleichen. Ergänze sinnvolle Detailansichten für Steuern, Staatsausgaben, Schulden, Sozialversicherung, Bundesländer und historische Entwicklungen. Gestalte die Oberfläche mit einer klaren, gut lesbaren visuellen Hierarchie; nutze bei Bedarf selbst erzeugte, thematisch passende Grafiken oder Bilder und dokumentiere deren Herkunft. Zahlen und Datenvisualisierungen müssen dabei aus den Daten stammen, nicht aus generierten Bildern.
+
+Binde die recherchierten offiziellen, kostenlosen Quellen automatisiert ein. Priorisiere eine konsistente gesamtstaatliche Grundlage (Destatis/Eurostat) und ergänze BMF und Fachstatistiken sinnvoll. Verifiziere die Schnittstellen, speichere Daten samt Herkunft, Bezugszeitraum, Einheit und Revisionsstand, verhindere Doppelzählungen und kennzeichne Planwerte, amtliche Ist-Werte, Schätzungen und laufende Hochrechnungen eindeutig. Keine angeblichen Echtzeittransaktionen; keine erfundenen Daten. Bei Abrufstörungen sind zuletzt verifizierte Daten mit sichtbar ausgewiesenem Stand besser als ein Ausfall der Anzeige.
+
+**Broadcast-Modus:** eigene, vollflächige 16:9-Ansicht für OBS/YouTube mit automatischer Rotation zwischen Geldkreislauf, Steuern, Sozialversicherung, Bundeshaushalt, Schulden/Zinsen sowie historischen Vergleichen (siehe Broadcast-Konzept). Ein kontinuierlicher, datenbasierter Ticker bleibt sichtbar. Die Animationen sollen flüssig und auch im Stream gut lesbar sein.
+
+Orientiere dich an meiner vorhandenen Infrastruktur (Docker, Next.js/React/TypeScript, SQLite bzw. PocketBase; Zielserver feichti-app). Triff wartbare technische Detailentscheidungen selbst. Liefere auch eine reproduzierbare lokale Installation, Docker-Deployment, automatisierte Datenaktualisierung und eine kurze Betriebsdokumentation. Keine Änderungen an bestehenden produktiven Diensten ohne Freigabe; kein echter öffentlicher Livestream ohne gesonderten Auftrag.
+
+**Abnahme:** funktionierende Anwendung mit realen, nachprüfbaren Daten, aussagekräftigem Design, verlässlichen Quellenangaben, getesteten Berechnungen/Importen und funktionierendem Broadcast-Modus. Führe angemessene automatisierte Tests sowie einen kurzen lokalen End-to-End-/Broadcast-Test einschließlich Szenenwechsel durch. Ein beschleunigter Test und ein kurzer normaler Lauf genügen; keine stundenlangen Livestream- oder Dauertests.
+
+**Zeitbudget: maximal vier Stunden, nicht zwingend ausschöpfen.** Priorisiere Nutzwert, Qualität und Datenintegrität. Beende die Arbeit, sobald die Abnahmekriterien erfüllt sind, statt die Restzeit mit Warteschleifen oder Streaming-Tests zu füllen. Dokumentiere verbleibende Punkte und committe den vollständigen Projektstand.
