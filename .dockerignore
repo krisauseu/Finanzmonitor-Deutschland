@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!tsconfig.json
+!next.config.ts
+!app/
+!app/**
+!lib/
+!lib/**
+!components/
+!components/**
+!importer/
+!importer/*.py
+!importer/requirements.txt

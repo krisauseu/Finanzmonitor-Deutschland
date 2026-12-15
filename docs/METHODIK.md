@@ -8,7 +8,11 @@ Steuerstatistik (kassenmäßig), VGR (periodengerecht), Sozialbudget (eigene Abg
 
 Ausgaben nach ökonomischer Art (Personal, Vorleistungen, Sozialleistungen usw.) und nach Funktion (Bildung, Verteidigung, Verkehr usw.) sind **alternative Gruppierungen** derselben Gelder. Eine Umschaltung ist sinnvoll, eine Addition nicht.
 
-## 2. Datenspeicherung / Vorschlag
+## 2. Datenspeicherung
+
+Die Umsetzung speichert komprimierte Originale in SQLite in `blobs`. `evidence` verbindet Original- und Verzeichnis-URLs mit der jeweiligen Revision. `revisions` enthält den normalisierten Datensatz als kanonisches JSON mit Hash und Zeitpunkt der ersten Erfassung. `checks` hält je Quelle die aktive Revision, letzte Prüfung, letzten Erfolg und Fehlerstatus. `runs` protokolliert Ergebnis, Dauer und Wiederholungen. Die Rechenwege der Anzeige stehen in [lib/finance.ts](../lib/finance.ts).
+
+### Anforderungen aus der Konzeption
 
 Technische Umsetzung flexibel (SQLite oder PocketBase). Sinnvolle Felder:
 
@@ -70,7 +74,13 @@ Weitere historische Referenzwerte (gleiche Quelle, Mrd. EUR):
 | 2024 | 2.028,34 | 2.147,49 | −119,15 |
 | 2025 | 2.137,94 | 2.270,04 | −132,10 |
 
-Beispieldaten nur als nachvollziehbare Design- und Testreferenz verwenden, nicht als fiktiven aktuellen Datenstand.
+### Genauerer Wert in der Anwendung
+
+Die App rechnet mit dem Betrag in Millionen Euro aus [Eurostat gov_10a_main](https://ec.europa.eu/eurostat/databrowser/product/page/gov_10a_main), jeweils in der geprüften Revision. Im Datenstand vom 21.10.2026 ergeben 2.270.044.000.000 € geteilt durch 31.536.000 s genau 71.982,623… €/s. Das ergibt gerundet **71.983 €/s**. Der um einen Euro niedrigere Wert der Designstudie folgt aus der auf 0,01 Mrd. € gerundeten Destatis-Zahl. Auch die Salden und die aus den Summen gebildeten Lücken können sich durch Rundung der amtlichen Einzelwerte geringfügig unterscheiden.
+
+Die VGR-Steuern bestehen wie in der Destatis-Defizittabelle aus D.2 und D.5. D.91 bleibt im Rest der Einnahmen. Für die Preisbereinigung teilt der Monitor den nominalen Betrag durch den BIP-Deflator PD20_EUR des jeweiligen Jahres und multipliziert mit 100. Basisjahr ist 2020. Die BIP-Quote nutzt das nominale BIP CP_MEUR aus demselben Jahr. Für die Pro-Kopf-Angabe auf der Startseite dient die Bevölkerungszahl vom 1. Januar des Bezugsjahres. Die Länderseite übernimmt die Pro-Kopf-Werte der Schuldenstatistik.
+
+Die Uhren verwenden verstrichene Sekunden ab Mitternacht in Europe/Berlin oder ab Öffnen der Seite. Das berücksichtigt 23- und 25-Stunden-Tage. Ein Vergleich pro Tag meint immer 86.400 Sekunden. Die Schulden bleiben beim letzten verifizierten Quartalsendwert.
 
 ## 5. Aussagekraft der Flussgrafik
 

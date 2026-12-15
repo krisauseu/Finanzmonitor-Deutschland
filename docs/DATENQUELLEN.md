@@ -1,6 +1,6 @@
 # Datenquellen und Recherche
 
-Stand der Recherche: 15.12.2026. Die Quellen und Datensatzkennungen wurden anhand öffentlich zugänglicher offizieller Dokumentationen, Datenbankseiten und Veröffentlichungen identifiziert. Ein erfolgreicher direkter API-Download wurde in der Vorrecherche nicht ausgeführt bzw. bestätigt. Der Implementierungsauftrag umfasst daher ausdrücklich Abrufprüfung, Schemaanalyse, Lizenzprüfung und dokumentierte Integration – keine Aussage über einen erfolgreich eingerichteten Import.
+Diese Vorrecherche vom 15.12.2026 umfasst auch mögliche Erweiterungen. Welche Daten tatsächlich abgerufen und geprüft wurden, steht im [Import- und Abnahmeprotokoll](PRUEFUNG.md). Die laufende Anwendung führt die [Quellen mit Originaldateien und Prüfsummen](https://finmon.feichti.dev/quellen). Die nachstehenden GENESIS-Tabellen und Bundesbank-Reihen sind Recherchehinweise. Die produktive Fassung kommt ohne Zugangsdaten dafür aus.
 
 ## Priorität und Quellenstrategie
 
@@ -98,7 +98,7 @@ Konkrete CSV-Tabellen im aktuellen Bericht (jährlich):
 - Leistungen nach Arten und Funktionen 2024/2025
 - Finanzierung nach Arten und Quellen 2024/2025
 
-**Besonders wichtig für ein echtes Sozialbudget-Sankey:** Die Tabellen Finanzierung nach Quellen und Institutionen bzw. Leistungen nach Funktionen und Institutionen bieten die Struktur für tatsächliche aggregierte Verbindungen, nicht nur frei konstruierte Verteilungen. 2025: vorläufig rund 1.431,0 Mrd. EUR Sozialleistungen nach BMAS-Abgrenzung, 32 % des BIP. Nicht als Summe der Sozialausgaben im staatlichen VGR-Sankey zusätzlich rechnen; Sozialbudget hat eigene Abgrenzung, teils private Leistungen.
+**Besonders wichtig für ein echtes Sozialbudget-Sankey:** Die Tabellen Finanzierung nach Quellen und Institutionen bzw. Leistungen nach Funktionen und Institutionen bieten die Struktur für tatsächliche aggregierte Verbindungen, nicht nur frei konstruierte Verteilungen. Für 2025 enthält die BMAS-Matrix eine als Schätzung („s“) gekennzeichnete Summe von rund 1.431,0 Mrd. EUR Sozialleistungen nach BMAS-Abgrenzung, 32 % des BIP. Nicht als Summe der Sozialausgaben im staatlichen VGR-Sankey zusätzlich rechnen; Sozialbudget hat eigene Abgrenzung, teils private Leistungen.
 
 ### Weitere Fachquellen
 

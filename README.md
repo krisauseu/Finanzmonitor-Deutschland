@@ -1,25 +1,37 @@
-# Finanzmonitor Deutschland
+# Finanzmonitor Deutschland – Wohin fließt unser Geld?
 
-**Wohin fließt unser Geld?**
+[Zum Finanzmonitor](https://finmon.feichti.dev) · [Quellen und Methodik](https://finmon.feichti.dev/quellen) · [OBS-Studio](https://finmon.feichti.dev/studio) · [16:9-Browserquelle](https://finmon.feichti.dev/stream)
 
-Ein unabhängiges, datengetriebenes Visualisierungsprojekt für die öffentlichen Finanzen Deutschlands: Geldflüsse, Steuereinnahmen, Staatsausgaben, Sozialversicherungen, Verschuldung und historische Entwicklungen. Das Dashboard soll große Geldbeträge verständlich machen und eine eigenständige, animierte 16:9-Ansicht für OBS/YouTube anbieten.
+Wie viel gibt der Staat rechnerisch in einer Sekunde aus? Der Finanzmonitor zeigt, woraus sich die Einnahmen zusammensetzen, welche Ausgaben ihnen gegenüberstehen und wie sich die Größen seit 1995 verändert haben. Alle Bänder einer Grafik verwenden denselben Geldmaßstab. Der gemeinsame Knoten lässt offen, welche Einnahme eine bestimmte Ausgabe finanziert.
 
-## Projektvorbereitung (15.12.2026)
+- Der **Geldkreislauf** wechselt zwischen Sekunde, Minute, Stunde, Tag und Jahr. Ein Klick auf eine Position öffnet Rechenweg, Jahreswert und Quelle. Die Finanzuhren zeigen Hochrechnungen ab Berliner Mitternacht oder seit dem Aufruf.
+- **Steuern, Ausgaben, Bund und Soziales** trennen Kassenwerte, Volkswirtschaftliche Gesamtrechnungen, Haushaltspläne und Sozialbudget. Zur Einordnung gibt es Größenvergleiche je 100 Euro und je Einwohner.
+- **Schulden, Länder und Zeitreise** zeigen Stichtage, alle 16 Länder einschließlich ihrer Gemeinden und Jahresreihen für den Gesamtstaat und die vier Teilsektoren. Die Zeitreise bietet nominale Beträge, Preise von 2020 und BIP-Anteile.
+- **Quellen** enthalten Bezugsperiode, Revisionsstand, letzten erfolgreichen Abruf, Originaldateien und SHA-256-Prüfsummen. [JSON-Daten](https://finmon.feichti.dev/api/data) und CSV-Tabellen ermöglichen eigene Auswertungen.
 
-- [Datenquellen und Recherche](docs/DATENQUELLEN.md) – konkrete APIs, Tabellen, Downloads, Aktualisierung und Prüfstatus.
-- [Datenmodell und Methodik](docs/METHODIK.md) – Konsolidierung, Einheiten, Berechnung, Revisionen, Beispielzahlen.
-- [Design- und Broadcast-Konzept](docs/DESIGN-BROADCAST.md) – visueller Geldkreislauf, Ansichten, Rotation, Bedienung und Abnahme.
-- [Arbeitsauftrag für Astra 6.3](docs/ASTRA-AUFTRAG.md) – kompakter Startprompt, maximal vier Stunden.
+## Schnellstart
 
-## Leitprinzipien
+Vorausgesetzt sind Docker Engine, aktuelles Docker Compose v2 oder höher und ausgehendes HTTPS für die Importe. Der Betrieb benötigt keine API-Schlüssel.
 
-- Amtliche, kostenfrei zugängliche Quellen; politisch neutrale Darstellung.
-- Gesichert veröffentlichte Daten und Hochrechnungen immer klar unterscheiden.
-- Keine Doppelzählung von Geldflüssen zwischen öffentlichen Teilsektoren.
-- Keine erfundenen Werte oder scheinbaren Echtzeittransaktionen.
-- Reproduzierbare Datenimporte, nachvollziehbare Berechnungen, wartbarer Docker-Betrieb.
-- Visuell anspruchsvoll, gut lesbar und eigenständig; keine Kopie eines bestehenden Dashboards.
+```sh
+docker compose up -d --build --wait --wait-timeout 240
+curl -fsS http://127.0.0.1:3180/api/health
+docker compose exec -T importer python -m importer --verify
+```
 
-## Technische Orientierung
+Die [lokale Webansicht](http://127.0.0.1:3180) läuft auf dem Loopback-Interface. Nach dem Erstimport sollte die Datenprüfung `"status":"ok"` melden. Bei einer Störung bleibt je Quelle die zuletzt geprüfte Revision mit Hinweis sichtbar. Für den ersten Start liegt ein verifizierter, normalisierter Datenstand im Repository.
 
-Next.js / React / TypeScript, persistente SQLite-Datenhaltung oder PocketBase, automatisierte Datenimporte, Docker und Zielserver feichti-app. Konkrete Architekturentscheidungen sind der Implementierung überlassen. Noch keine Anwendung implementiert, keine Abrufe als tatsächlich getestet ausweisen, sofern sie nicht nachgewiesen sind.
+## Broadcast
+
+In OBS eine Browserquelle mit `https://finmon.feichti.dev/stream` anlegen. Bildgröße 1920 × 1080, empfohlen 30 Bilder/s. Die Rotation umfasst Geldkreislauf, Steuern, Sozialversicherung, Bund, Schulden und Zeitreise in zwölf Minuten. Zähler und datierter Ticker bleiben bei jedem Szenenwechsel sichtbar. Die [Regie](https://finmon.feichti.dev/studio) erzeugt eine passende URL für andere Zeiten, Reihenfolge, die optionale Länderkarte oder eine feste Szene. Der Finanzmonitor selbst überträgt kein Video.
+
+## Aufbau und Dokumentation
+
+Next.js, React und TypeScript rendern die Oberfläche und die SVG-Grafiken. Der Python-Importer liest 16 amtliche Datenangebote und Verwaltungsquellen, prüft sie und speichert Rohbelege und Revisionen in SQLite. Nur er hat Schreibzugriff. Die Webanwendung liest das Volume schreibgeschützt. Caddy auf dem Host übernimmt HTTPS.
+
+- [Betrieb, Entwicklung, Tests und Wiederherstellung](docs/BETRIEB.md)
+- [Geprüfte Importe, Abnahme und offene Punkte](docs/PRUEFUNG.md)
+- [Methodik und Zahlenbeispiel](docs/METHODIK.md)
+- [Ursprüngliche Quellenrecherche](docs/DATENQUELLEN.md)
+- [Design- und Broadcast-Konzept](docs/DESIGN-BROADCAST.md)
+- [Ursprünglicher Auftrag](docs/ASTRA-AUFTRAG.md)

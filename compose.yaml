@@ -1,0 +1,57 @@
+name: finanzmonitor
+x-runtime: &runtime
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=64m
+  logging:
+    driver: json-file
+    options:
+      max-size: "8m"
+      max-file: "3"
+services:
+  importer:
+    <<: *runtime
+    build:
+      context: .
+      target: importer
+    volumes:
+      - statistics:/data
+    cpus: 0.75
+    mem_limit: 480m
+    stop_grace_period: 90s
+    healthcheck:
+      test: ["CMD", "python", "-m", "importer.health"]
+      interval: 5m
+      start_period: 3m
+      start_interval: 10s
+      timeout: 10s
+      retries: 3
+  web:
+    <<: *runtime
+    build:
+      context: .
+      target: web
+    environment:
+      - FINMON_IMPRINT_URL
+      - FINMON_PRIVACY_URL
+    depends_on:
+      importer:
+        condition: service_started
+    ports:
+      - "127.0.0.1:3180:3000"
+    volumes:
+      - statistics:/data:ro
+    cpus: 1.5
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      start_period: 20s
+      timeout: 8s
+      retries: 3
+volumes:
+  statistics:

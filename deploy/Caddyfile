@@ -1,0 +1,12 @@
+finmon.feichti.dev {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+	@write not method GET HEAD
+	header @write Allow "GET, HEAD"
+	respond @write 405
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3180
+}
