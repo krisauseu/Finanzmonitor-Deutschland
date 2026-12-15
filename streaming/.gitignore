@@ -1,0 +1,22 @@
+# Die Laufzeit wird auf dem Zielserver gebaut.
+/rootfs/
+/rootfs.*/
+/*.deb
+
+# Lokale Messungen, Prozessdaten und Aufzeichnungen
+/run-*/
+/selfcheck-*/
+/finmon-stream-check/
+/finmon-cast-*/
+*.flv
+*.mp4
+*.csv
+*.csv.gz
+*.jsonl
+*.crc
+*.png
+*.jpg
+/analysis.json
+/received.sha256
+/ticker.sha256
+/motion.txt

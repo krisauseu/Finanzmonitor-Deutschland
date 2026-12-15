@@ -1,0 +1,28 @@
+#!/bin/bash
+# Ein Offline-Durchlauf, ohne Netz oder Eingriff in die Anwendungsdienste.
+set -euo pipefail
+export LC_ALL=C
+umask 077
+cd /opt/finmon-stream
+if [[ $# != 1 || ! "$1" =~ ^[0-9a-f]{32}$ ]]; then
+    echo "Erforderlich ist die InvocationID der gestoppten Test-Unit." >&2
+    exit 2
+fi
+if systemctl is-active -q finmon-stream@test.service; then
+    echo "Test noch aktiv." >&2
+    exit 1
+fi
+src="/var/lib/private/finmon-cast-test/$1/received.flv"
+[[ -s "$src" && ! -L "$src" && -r "$(dirname "$src")/receiver.json" ]] || exit 1
+# A private id-mapped state directory lets the same runtime read the file safely.
+systemd-run --collect --wait --pipe --unit=finmon-cast-proof \
+    -p DynamicUser=yes -p User=finmoncast -p PrivateDevices=yes -p PrivateTmp=yes \
+    -p PrivateNetwork=yes -p PrivateIPC=yes -p ProtectSystem=strict -p ProtectHome=yes \
+    -p NoNewPrivileges=yes -p CapabilityBoundingSet= -p RestrictSUIDSGID=yes \
+    -p ProtectProc=invisible -p MountAPIVFS=yes -p RootDirectory=/opt/finmon-stream/rootfs \
+    -p BindReadOnlyPaths=/opt/finmon-stream/proof:/usr/local/lib/finmon \
+    -p "StateDirectory=finmon-cast-test finmon-cast-proof" -p StateDirectoryMode=0700 \
+    -p CPUQuota=95% -p Nice=14 -p IOWeight=15 -p MemoryMax=950M \
+    -p MemorySwapMax=0 -p TasksMax=50 -p UMask=0077 -p RuntimeMaxSec=540s \
+    /usr/bin/python3 -I -B -u /usr/local/lib/finmon/verify.py "$1"
+

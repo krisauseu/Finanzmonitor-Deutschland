@@ -1,0 +1,79 @@
+#!/bin/bash
+# Erstellt ausschließlich eine neue, eigenständige Laufzeit. Kein dpkg -i, kein Dienststart.
+set -euo pipefail
+export LC_ALL=C
+umask 022
+cd /opt/finmon-stream
+[[ $(id -u) == 0 && $(uname -m) == x86_64 ]] || exit 1
+[[ ! -e rootfs.new ]] || { echo "rootfs.new existiert schon" >&2; exit 1; }
+stage=$PWD/rootfs.new
+work=$(mktemp -d /var/tmp/finmon-runtime.XXXXXXXX)
+trap 'rm -rf -- "$work"' EXIT
+chmod 0755 "$work"
+mkdir -p "$work"/{empty,log,cache/archives,state/lists}
+touch "$work/state/status"
+install -d -o _apt -g root -m 0750 "$work/key"
+cd "$work/key"
+apt-get -o Acquire::Retries=2 download debian-archive-keyring
+dpkg-deb --extract debian-archive-keyring_*.deb keyring
+cp keyring/usr/share/keyrings/debian-archive-keyring.gpg ../
+cd "$work"
+cat >sources.list <<EOF
+deb [arch=amd64 signed-by=$work/debian-archive-keyring.gpg] https://deb.debian.org/debian trixie main
+deb [arch=amd64 signed-by=$work/debian-archive-keyring.gpg] https://deb.debian.org/debian-security trixie-security main
+deb [arch=amd64 signed-by=$work/debian-archive-keyring.gpg] https://deb.debian.org/debian trixie-updates main
+EOF
+cat >apt.conf <<EOF
+Dir::Etc::parts "$work/empty";
+Dir::Etc::main "/dev/null";
+Dir::Etc::sourcelist "$work/sources.list";
+Dir::Etc::sourceparts "$work/empty";
+Dir::Etc::preferences "/dev/null";
+Dir::Etc::preferencesparts "$work/empty";
+Dir::Etc::trusted "/dev/null";
+Dir::Etc::trustedparts "$work/empty";
+Dir::State "$work/state";
+Dir::State::status "$work/state/status";
+Dir::Cache "$work/cache";
+Dir::Log "$work/log";
+APT::Architecture "amd64";
+APT::Install-Recommends "false";
+APT::Install-Suggests "false";
+Acquire::Languages "none";
+Acquire::Retries "3";
+Acquire::https::Timeout "25";
+Acquire::https::Dl-Limit "14000";
+EOF
+export APT_CONFIG="$work/apt.conf"
+apt-get -o APT::Update::Error-Mode=any update
+apt-get -y --download-only --no-install-recommends install chromium xvfb ffmpeg xauth fonts-liberation ca-certificates fontconfig python3 dash coreutils x11-utils
+install -d "$stage"
+cd cache/archives
+sha256sum ./*.deb >"$stage/packages.sha256"
+# Debian 13 ist usr-merged. Zuerst die Symlinks des Basispakets anlegen.
+dpkg-deb -x base-files_*.deb "$stage"
+for f in *.deb; do
+    [[ "$f" == base-files_* ]] || dpkg-deb -x "$f" "$stage"
+done
+cd "$stage"
+mkdir -p dev/shm proc sys tmp run var/{tmp,lib/xkb,log} etc/ssl/certs usr/local/lib/finmon
+chmod 1777 tmp var/tmp
+test -e usr/bin/sh || test -L usr/bin/sh || ln -s dash usr/bin/sh
+ln -s blas/libblas.so.3 usr/lib/x86_64-linux-gnu/libblas.so.3
+ln -s lapack/liblapack.so.3 usr/lib/x86_64-linux-gnu/liblapack.so.3
+test -e usr/bin/python3
+test -x usr/lib/chromium/chromium
+test -x usr/bin/ffmpeg
+test -x usr/bin/Xvfb
+printf 'root:x:0:0:root:/root:/bin/false\nnobody:x:65534:65534:nobody:/:/bin/false\n' >etc/passwd
+printf 'root:x:0:\nnogroup:x:65534:\n' >etc/group
+printf 'passwd: files\ngroup: files\nhosts: files\n' >etc/nsswitch.conf
+printf '127.0.0.1 localhost finmon.feichti.dev\n::1 localhost\n' >etc/hosts
+touch etc/ssl/certs/ca-certificates.crt
+test ! -x /usr/bin/glib-compile-schemas || glib-compile-schemas usr/share/glib-2.0/schemas
+ln -sfn /usr/share/zoneinfo/Etc/UTC etc/localtime
+ln -sfn /proc/self/mounts etc/mtab
+find . -xdev -type f -perm /6000 -exec chmod a-s {} +
+find . -xdev -type d -perm /6000 -exec chmod a-s {} +
+# Die CA-Datei des Hosts wird ausschließlich lesbar in die Unit eingebunden.
+printf 'Laufzeit erstellt in %s\n' "$stage"
